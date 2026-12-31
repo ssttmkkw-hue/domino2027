@@ -15,13 +15,15 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .veil { position: fixed; inset: 0; background: #15111f; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 8; }
 .veil.on { opacity: 1; }
 
-/* the loading screen shows a still of the first level (set inline in the page) with the title and the progress low down, clear of the flower */
-.loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: end center; justify-items: center; gap: 8px; background: #e9b8a4 center / cover no-repeat; transition: opacity 0.7s ease; text-align: center; padding: 24px 24px calc(var(--sab) + 54px); }
-.loading::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(46, 16, 30, 0.86) 0%, rgba(46, 16, 30, 0.5) 22%, rgba(46, 16, 30, 0) 48%); }
-.loading > * { position: relative; }
+.loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 10px; background: radial-gradient(120% 80% at 50% 35%, #3a1830 0%, #15111f 70%); transition: opacity 0.7s ease; text-align: center; padding: 24px; }
 .loading.done { opacity: 0; pointer-events: none; }
-.loading h1 { margin: 10px 0 0; font-size: 26px; font-weight: 700; letter-spacing: 0.01em; }
+.loading h1 { margin: 14px 0 0; font-size: 26px; font-weight: 700; letter-spacing: 0.01em; }
 .loading p { margin: 0; color: var(--gold); letter-spacing: 0.22em; text-transform: uppercase; font-size: 13px; font-weight: 600; max-width: 30ch; }
+/* progress: a slim track that fills as the files arrive; until the first bytes are counted a short piece slides along it */
+.prog { width: min(220px, 62vw); height: 5px; margin: 12px 0 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.prog i { display: block; height: 100%; width: 28%; border-radius: 3px; background: linear-gradient(90deg, #ffe2a0, #ff9d5c); animation: slide 1.3s ease-in-out infinite; }
+.prog.on i { animation: none; width: 0; transition: width 0.25s linear; }
+@keyframes slide { from { transform: translateX(-110%); } to { transform: translateX(370%); } }
 .bars { display: flex; gap: 7px; align-items: flex-end; height: 46px; }
 .bars i { width: 9px; height: 40px; border-radius: 3px; background: linear-gradient(#ffe2a0, #ff9d5c); transform-origin: 50% 100%; animation: tip 1.5s ease-in-out infinite; }
 .bars i:nth-child(2) { animation-delay: 0.12s; } .bars i:nth-child(3) { animation-delay: 0.24s; } .bars i:nth-child(4) { animation-delay: 0.36s; } .bars i:nth-child(5) { animation-delay: 0.48s; }
@@ -62,4 +64,4 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 @media (min-width: 700px) and (min-height: 560px) { .title b { font-size: 21px; } }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 @media (max-height: 460px) { .hint { bottom: calc(var(--sab) + 18px); } .greet { top: calc(var(--sat) + 70px); } }
-@media (prefers-reduced-motion: reduce) { .bars i, .hint .hand { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bars i, .hint .hand, .prog i { animation: none; } }

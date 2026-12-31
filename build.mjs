@@ -23,13 +23,15 @@ const splitWasm = {
 await esbuild.build({ entryPoints: ['js/main.js'], bundle: true, minify: true, format: 'iife', target: ['es2018'], outfile: 'docs/app.js', legalComments: 'none', nodePaths: [process.env.NODE_PATH || 'node_modules'], logLevel: 'warning', plugins: embed ? [] : [splitWasm] });
 if (!embed) fs.writeFileSync('docs/rapier.wasm', wasm); else fs.rmSync('docs/rapier.wasm', { force: true });
 const js = fs.statSync('docs/app.js').size;
-// the page: the loading screen's still is inlined so that it is on screen with the very first response
-const poster = `<style>.loading{background-image:url(data:image/jpeg;base64,${fs.readFileSync('poster.jpg').toString('base64')})}</style>`;
 const loader = embed ? '<script src="app.js"></script>' : `<script>
 // the game script and the physics engine download side by side; the loading screen shows how far along both are
 (function () {
-  var SIZE = [${wasm.length}, ${js}], got = [0, 0], msg = document.getElementById('loadMsg');
-  function show() { if (msg) msg.textContent = Math.min(99, Math.floor((got[0] + got[1]) / (SIZE[0] + SIZE[1]) * 100)) + '%'; }
+  var SIZE = [${wasm.length}, ${js}], got = [0, 0], msg = document.getElementById('loadMsg'), bar = document.getElementById('loadBar');
+  function show() {
+    var p = Math.min(99, Math.floor((got[0] + got[1]) / (SIZE[0] + SIZE[1]) * 100));
+    if (msg) msg.textContent = p + '%';
+    if (bar) { bar.parentNode.className = 'prog on'; bar.style.width = p + '%'; }
+  }
   function pull(url, i, tries) {
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error(url + ' ' + r.status);
@@ -51,7 +53,7 @@ const loader = embed ? '<script src="app.js"></script>' : `<script>
   pull('app.js', 1, 1).then(function (b) { var s = document.createElement('script'); s.text = new TextDecoder().decode(b); document.body.appendChild(s); }, tag);
 })();
 </script>`;
-fs.writeFileSync('docs/index.html', fs.readFileSync('index.html', 'utf8').replace(/%SITE%/g, site).replace('<!--POSTER-->', poster).replace('<!--LOADER-->', loader));
+fs.writeFileSync('docs/index.html', fs.readFileSync('index.html', 'utf8').replace(/%SITE%/g, site).replace('<!--LOADER-->', loader));
 fs.copyFileSync('style.css', 'docs/style.css');
 fs.copyFileSync('share.jpg', 'docs/share.jpg');
 fs.writeFileSync('docs/.nojekyll', '');
