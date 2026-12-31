@@ -38,7 +38,7 @@ const app = {
 
 async function boot() {
   try { await G.init(canvas); } catch (err) {
-    document.getElementById('loadMsg').textContent = /^zh/i.test(navigator.language || '') ? '当前浏览器无法启动 3D 物理引擎，请换一个浏览器打开。' : 'This browser could not start the 3D physics engine. Please try another browser.';
+    document.getElementById('loadMsg').textContent = /^zh/i.test(navigator.language || '') ? '加载没有成功，请刷新再试一次。' : 'Loading did not finish. Please reload the page.';
     console.error(err); return;
   }
   G.RAPIER = RAPIER; G.THREE = THREE; G.K = K;
@@ -125,6 +125,9 @@ async function boot() {
   app.go(Math.max(0, Math.min(LEVELS.length - 1, start | 0)), { veil: false });
 
   document.getElementById('loading').classList.add('done');
+  // older WeChat builds take the first large image on the page as the share thumbnail; it is added now so that it does not
+  // compete with the game for the connection
+  { const d = document.createElement('div'), im = new Image(600, 600); d.style.display = 'none'; im.alt = ''; im.src = 'share.jpg'; d.append(im); document.body.prepend(d); }
   setTimeout(() => document.getElementById('loading').remove(), 900);
 
   // --- main loop ---
